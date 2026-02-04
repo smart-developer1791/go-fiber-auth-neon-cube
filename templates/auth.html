@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Cube Auth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              neon: {
+                cyan: "#0ff",
+                magenta: "#f0f",
+                dark: "#0a0a0f",
+              },
+            },
+            fontFamily: {
+              orbitron: ["Orbitron", "monospace"],
+              rajdhani: ["Rajdhani", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Only styles that Tailwind cannot handle */
+
+      /* 3D Cube - requires custom CSS */
+      .scene {
+        perspective: 1000px;
+      }
+
+      .cube {
+        transform-style: preserve-3d;
+        transform: translateZ(-200px);
+        transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .cube.show-register {
+        transform: translateZ(-200px) rotateY(-90deg);
+      }
+
+      .cube-face {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+
+      .face-front {
+        transform: rotateY(0deg) translateZ(200px);
+      }
+
+      .face-right {
+        transform: rotateY(90deg) translateZ(200px);
+      }
+
+      /* Animations */
+      @keyframes gridMove {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 0 50px;
+        }
+      }
+
+      @keyframes rainFall {
+        0% {
+          transform: translateY(-100%);
+        }
+        100% {
+          transform: translateY(200vh);
+        }
+      }
+
+      @keyframes orbPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.4;
+        }
+        50% {
+          transform: scale(1.2);
+          opacity: 0.6;
+        }
+      }
+
+      @keyframes floatRotate {
+        0% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-40px) rotate(180deg);
+        }
+        100% {
+          transform: translateY(0) rotate(360deg);
+        }
+      }
+
+      @keyframes textPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.85;
+        }
+      }
+
+      .animate-grid {
+        animation: gridMove 20s linear infinite;
+      }
+      .animate-rain {
+        animation: rainFall linear infinite;
+      }
+      .animate-orb {
+        animation: orbPulse 8s ease-in-out infinite;
+      }
+      .animate-float {
+        animation: floatRotate 25s linear infinite;
+      }
+      .animate-pulse-text {
+        animation: textPulse 2s ease-in-out infinite;
+      }
+
+      /* Neon text shadows */
+      .neon-cyan-text {
+        text-shadow:
+          0 0 5px #0ff,
+          0 0 10px #0ff,
+          0 0 20px #0ff,
+          0 0 40px #0ff;
+      }
+
+      .neon-magenta-text {
+        text-shadow:
+          0 0 5px #f0f,
+          0 0 10px #f0f,
+          0 0 20px #f0f,
+          0 0 40px #f0f;
+      }
+
+      /* Neon box shadows */
+      .neon-cyan-box {
+        box-shadow:
+          0 0 40px rgba(0, 255, 255, 0.3),
+          0 0 80px rgba(0, 255, 255, 0.1),
+          inset 0 0 60px rgba(0, 255, 255, 0.05);
+      }
+
+      .neon-magenta-box {
+        box-shadow:
+          0 0 40px rgba(255, 0, 255, 0.3),
+          0 0 80px rgba(255, 0, 255, 0.1),
+          inset 0 0 60px rgba(255, 0, 255, 0.05);
+      }
+
+      /* Button shine effect */
+      .btn-shine::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .btn-shine:hover::before {
+        left: 100%;
+      }
+
+      /* Scanlines */
+      .scanlines {
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.1) 0px,
+          rgba(0, 0, 0, 0.1) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      }
+    </style>
+  </head>
+  <body
+    class="font-rajdhani bg-neon-dark min-h-screen overflow-hidden flex justify-center items-center"
+  >
+    <!-- Grid Floor -->
+    <div
+      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[200vw] h-screen animate-grid"
+      style="
+        transform: translateX(-50%) rotateX(75deg);
+        background-image:
+          linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+      "
+    ></div>
+
+    <!-- Glowing Orbs -->
+    <div
+      class="fixed -top-36 -left-36 w-96 h-96 bg-neon-cyan rounded-full blur-[80px] opacity-40 animate-orb"
+    ></div>
+    <div
+      class="fixed -bottom-48 -right-48 w-[500px] h-[500px] bg-neon-magenta rounded-full blur-[80px] opacity-40 animate-orb"
+      style="animation-delay: -4s"
+    ></div>
+
+    <!-- Digital Rain Container -->
+    <div
+      id="rain"
+      class="fixed inset-0 pointer-events-none overflow-hidden z-[1]"
+    ></div>
+
+    <!-- Floating Shapes -->
+    <div
+      class="fixed top-[15%] left-[8%] w-20 h-20 border-2 border-neon-cyan opacity-15 animate-float"
+    ></div>
+    <div
+      class="fixed top-[70%] right-[12%] w-16 h-16 border-2 border-neon-magenta rounded-full opacity-15 animate-float"
+      style="animation-direction: reverse"
+    ></div>
+    <div
+      class="fixed bottom-[25%] left-[12%] w-12 h-12 border-2 border-yellow-400 opacity-15 animate-float rotate-45"
+    ></div>
+    <div
+      class="fixed top-[25%] right-[15%] w-24 h-24 border-2 border-neon-cyan opacity-15 animate-float"
+      style="clip-path: polygon(50% 0%, 100% 100%, 0% 100%)"
+    ></div>
+
+    <!-- Scanlines Overlay -->
+    <div class="fixed inset-0 pointer-events-none scanlines z-[1000]"></div>
+
+    <!-- Keyboard Hint -->
+    <div
+      class="fixed top-4 left-1/2 -translate-x-1/2 bg-black/70 border border-white/10 rounded-lg px-4 py-2 text-white/40 text-xs z-50 flex items-center gap-2"
+    >
+      <span
+        class="bg-white/10 border border-white/20 rounded px-2 py-0.5 font-orbitron text-[10px]"
+        >←</span
+      >
+      <span
+        class="bg-white/10 border border-white/20 rounded px-2 py-0.5 font-orbitron text-[10px]"
+        >→</span
+      >
+      <span>to rotate cube</span>
+    </div>
+
+    <!-- 3D Cube Scene -->
+    <div
+      class="scene w-[340px] h-[480px] sm:w-[400px] sm:h-[520px] z-10 relative"
+    >
+      <div
+        class="cube w-[340px] h-[480px] sm:w-[400px] sm:h-[520px] relative {{if .ShowRegister}}show-register{{end}}"
+        id="cube"
+      >
+        <!-- LOGIN FACE -->
+        <div
+          class="cube-face face-front absolute inset-0 w-[340px] h-[480px] sm:w-[400px] sm:h-[520px] flex flex-col justify-center p-6 sm:p-10 rounded-3xl border-2 border-neon-cyan/60 neon-cyan-box"
+          style="
+            background: linear-gradient(
+              145deg,
+              rgba(0, 40, 40, 0.95) 0%,
+              rgba(0, 0, 0, 0.98) 100%
+            );
+          "
+        >
+          <!-- Corner Brackets -->
+          <div
+            class="absolute top-4 left-4 w-6 h-6 border-l-2 border-t-2 border-neon-cyan"
+          ></div>
+          <div
+            class="absolute bottom-4 right-4 w-6 h-6 border-r-2 border-b-2 border-neon-cyan"
+          ></div>
+
+          <h1
+            class="font-orbitron text-2xl sm:text-3xl font-black uppercase tracking-[6px] mb-2 text-center text-neon-cyan neon-cyan-text animate-pulse-text"
+          >
+            Login
+          </h1>
+          <p
+            class="text-center text-white/40 text-xs tracking-[4px] uppercase mb-6 sm:mb-8"
+          >
+            Access the system
+          </p>
+
+          {{if .LoginError}}
+          <div
+            class="bg-red-500/15 border border-red-400/50 rounded-xl p-3 mb-5 flex items-center gap-3"
+          >
+            <span class="text-lg">⚠️</span>
+            <span class="text-red-300 text-sm font-medium"
+              >{{.LoginError}}</span
+            >
+          </div>
+          {{end}}
+
+          <form
+            method="POST"
+            action="/login"
+            autocomplete="off"
+            class="space-y-4"
+          >
+            <div class="relative">
+              <span
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-base opacity-60"
+                >📧</span
+              >
+              <input
+                type="email"
+                name="email"
+                required
+                class="w-full py-4 px-12 bg-black/60 border-2 border-white/15 rounded-xl text-white font-rajdhani text-base outline-none transition-all duration-300 placeholder:text-white/35 focus:border-neon-cyan focus:shadow-[0_0_20px_rgba(0,255,255,0.4),inset_0_0_20px_rgba(0,255,255,0.05)]"
+                placeholder="Email Address"
+              />
+            </div>
+
+            <div class="relative">
+              <span
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-base opacity-60"
+                >🔑</span
+              >
+              <input
+                type="password"
+                name="password"
+                required
+                class="w-full py-4 px-12 bg-black/60 border-2 border-white/15 rounded-xl text-white font-rajdhani text-base outline-none transition-all duration-300 placeholder:text-white/35 focus:border-neon-cyan focus:shadow-[0_0_20px_rgba(0,255,255,0.4),inset_0_0_20px_rgba(0,255,255,0.05)]"
+                placeholder="Password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn-shine relative overflow-hidden w-full py-4 rounded-xl font-orbitron text-sm font-bold uppercase tracking-[3px] cursor-pointer transition-all duration-300 bg-gradient-to-br from-neon-cyan to-cyan-600 text-black shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:shadow-[0_0_40px_rgba(0,255,255,0.6),0_0_80px_rgba(0,255,255,0.3)] hover:-translate-y-0.5"
+            >
+              ⚡ Access System
+            </button>
+          </form>
+
+          <div class="text-center mt-6 pt-5 border-t border-white/10">
+            <span class="text-white/50 text-sm">No account?</span>
+            <span
+              onclick="rotateTo('register')"
+              class="inline-block text-neon-cyan font-bold cursor-pointer transition-all duration-300 ml-2 px-2 py-1 hover:shadow-[0_0_20px_#0ff]"
+            >
+              Create One →
+            </span>
+          </div>
+        </div>
+
+        <!-- REGISTER FACE -->
+        <div
+          class="cube-face face-right absolute inset-0 w-[340px] h-[480px] sm:w-[400px] sm:h-[520px] flex flex-col justify-center p-6 sm:p-10 rounded-3xl border-2 border-neon-magenta/60 neon-magenta-box"
+          style="
+            background: linear-gradient(
+              145deg,
+              rgba(40, 0, 40, 0.95) 0%,
+              rgba(0, 0, 0, 0.98) 100%
+            );
+          "
+        >
+          <!-- Corner Brackets -->
+          <div
+            class="absolute top-4 left-4 w-6 h-6 border-l-2 border-t-2 border-neon-magenta"
+          ></div>
+          <div
+            class="absolute bottom-4 right-4 w-6 h-6 border-r-2 border-b-2 border-neon-magenta"
+          ></div>
+
+          <h1
+            class="font-orbitron text-2xl sm:text-3xl font-black uppercase tracking-[6px] mb-2 text-center text-neon-magenta neon-magenta-text animate-pulse-text"
+          >
+            Register
+          </h1>
+          <p
+            class="text-center text-white/40 text-xs tracking-[4px] uppercase mb-5 sm:mb-6"
+          >
+            Join the network
+          </p>
+
+          {{if .RegisterError}}
+          <div
+            class="bg-red-500/15 border border-red-400/50 rounded-xl p-3 mb-4 flex items-center gap-3"
+          >
+            <span class="text-lg">⚠️</span>
+            <span class="text-red-300 text-sm font-medium"
+              >{{.RegisterError}}</span
+            >
+          </div>
+          {{end}}
+
+          <form
+            method="POST"
+            action="/register"
+            autocomplete="off"
+            class="space-y-3 sm:space-y-4"
+          >
+            <div class="relative">
+              <span
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-base opacity-60"
+                >📧</span
+              >
+              <input
+                type="email"
+                name="email"
+                required
+                class="w-full py-3 sm:py-4 px-12 bg-black/60 border-2 border-white/15 rounded-xl text-white font-rajdhani text-base outline-none transition-all duration-300 placeholder:text-white/35 focus:border-neon-magenta focus:shadow-[0_0_20px_rgba(255,0,255,0.4),inset_0_0_20px_rgba(255,0,255,0.05)]"
+                placeholder="Email Address"
+              />
+            </div>
+
+            <div class="relative">
+              <span
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-base opacity-60"
+                >🔑</span
+              >
+              <input
+                type="password"
+                name="password"
+                required
+                class="w-full py-3 sm:py-4 px-12 bg-black/60 border-2 border-white/15 rounded-xl text-white font-rajdhani text-base outline-none transition-all duration-300 placeholder:text-white/35 focus:border-neon-magenta focus:shadow-[0_0_20px_rgba(255,0,255,0.4),inset_0_0_20px_rgba(255,0,255,0.05)]"
+                placeholder="Password (min 6)"
+              />
+            </div>
+
+            <div class="relative">
+              <span
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-base opacity-60"
+                >🔐</span
+              >
+              <input
+                type="password"
+                name="confirm_password"
+                required
+                class="w-full py-3 sm:py-4 px-12 bg-black/60 border-2 border-white/15 rounded-xl text-white font-rajdhani text-base outline-none transition-all duration-300 placeholder:text-white/35 focus:border-neon-magenta focus:shadow-[0_0_20px_rgba(255,0,255,0.4),inset_0_0_20px_rgba(255,0,255,0.05)]"
+                placeholder="Confirm Password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn-shine relative overflow-hidden w-full py-4 rounded-xl font-orbitron text-sm font-bold uppercase tracking-[3px] cursor-pointer transition-all duration-300 bg-gradient-to-br from-neon-magenta to-fuchsia-700 text-black shadow-[0_0_30px_rgba(255,0,255,0.4)] hover:shadow-[0_0_40px_rgba(255,0,255,0.6),0_0_80px_rgba(255,0,255,0.3)] hover:-translate-y-0.5"
+            >
+              🚀 Create Account
+            </button>
+          </form>
+
+          <div class="text-center mt-5 pt-4 border-t border-white/10">
+            <span class="text-white/50 text-sm">Have account?</span>
+            <span
+              onclick="rotateTo('login')"
+              class="inline-block text-neon-magenta font-bold cursor-pointer transition-all duration-300 ml-2 px-2 py-1 hover:shadow-[0_0_20px_#f0f]"
+            >
+              ← Login Here
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Hint -->
+    <div
+      class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-black/85 border border-neon-cyan/30 rounded-xl px-4 sm:px-6 py-3 text-white/60 text-xs sm:text-sm z-50 backdrop-blur-lg flex items-center gap-2 sm:gap-4"
+    >
+      <span>Demo:</span>
+      <code class="text-neon-cyan bg-neon-cyan/10 px-2 py-1 rounded text-xs"
+        >demo@example.com</code
+      >
+      <span class="text-white/30">/</span>
+      <code class="text-neon-cyan bg-neon-cyan/10 px-2 py-1 rounded text-xs"
+        >demo2024</code
+      >
+    </div>
+
+    <script>
+      const cube = document.getElementById("cube");
+
+      function rotateTo(face) {
+        if (face === "register") {
+          cube.classList.add("show-register");
+        } else {
+          cube.classList.remove("show-register");
+        }
+      }
+
+      // Digital Rain
+      function createRain() {
+        const container = document.getElementById("rain");
+        const chars = "アイウエオカキクケコサシスセソ01";
+
+        for (let i = 0; i < 30; i++) {
+          const column = document.createElement("div");
+          column.className =
+            "absolute font-orbitron text-sm opacity-30 animate-rain";
+          column.style.left = i * 3.5 + "%";
+          column.style.top = "-100%";
+          column.style.animationDuration = Math.random() * 15 + 12 + "s";
+          column.style.animationDelay = Math.random() * -25 + "s";
+          column.style.writingMode = "vertical-rl";
+
+          const isMagenta = Math.random() > 0.7;
+          column.style.color = isMagenta ? "#f0f" : "#0ff";
+          column.style.textShadow = `0 0 10px ${column.style.color}`;
+
+          let text = "";
+          const length = Math.floor(Math.random() * 20) + 10;
+          for (let j = 0; j < length; j++) {
+            text += chars[Math.floor(Math.random() * chars.length)];
+          }
+          column.textContent = text;
+          container.appendChild(column);
+        }
+      }
+
+      // Keyboard Navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") rotateTo("register");
+        if (e.key === "ArrowLeft") rotateTo("login");
+      });
+
+      createRain();
+    </script>
+  </body>
+</html>

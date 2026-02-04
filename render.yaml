@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: go-fiber-auth-neon-cube
+    env: go
+    plan: free
+    buildCommand: |
+      if [ ! -f go.mod ]; then
+        go mod init fiber-auth-neon-cube
+      fi
+      go mod tidy
+      go build -o fiber-auth-neon-cube .
+    startCommand: ./fiber-auth-neon-cube
